@@ -10,10 +10,15 @@ public class IpapiService implements Geolocation {
     private static final String IPAPI_URL = "https://ipapi.co/";
     private static final String COUNTRY_CODE = "/country_code/";
 
+    private final RestTemplate restTemplate;
+
+    public IpapiService(RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
+    }
+
     @Override
     public String getCountryISOCode(String ipAddress) {
         try {
-            RestTemplate restTemplate = new RestTemplate();
             String url = IPAPI_URL + ipAddress + COUNTRY_CODE;
             String countryCode = restTemplate.getForObject(url, String.class);
 

@@ -1,6 +1,7 @@
 package com.example.discountcouponmanagement.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Formula;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -22,7 +23,7 @@ public class DiscountCoupon {
     @Column(nullable = false)
     private Integer maxUsageCount;
 
-    @Column(nullable = false)
+    @Formula(" (SELECT COUNT(*) FROM discount_coupon_usage dcu WHERE dcu.coupon_id = id) ")
     private Integer currentUsageCount;
 
     @Column(nullable = false, length = 2)
@@ -33,11 +34,10 @@ public class DiscountCoupon {
 
     protected DiscountCoupon() {}
 
-    public DiscountCoupon(String discountCouponCode, LocalDateTime creationDate, Integer maxUsageCount, Integer currentUsageCount, String countryISOCode) {
+    public DiscountCoupon(String discountCouponCode, LocalDateTime creationDate, Integer maxUsageCount, String countryISOCode) {
         this.discountCouponCode = discountCouponCode;
         this.creationDate = creationDate;
         this.maxUsageCount = maxUsageCount;
-        this.currentUsageCount = currentUsageCount;
         this.countryISOCode = countryISOCode;
     }
 
@@ -54,7 +54,7 @@ public class DiscountCoupon {
     }
 
     public Integer getCurrentUsageCount() {
-        return currentUsageCount;
+        return currentUsageCount != null ? currentUsageCount : 0;
     }
 
     public String getCountryISOCode() {
@@ -64,7 +64,6 @@ public class DiscountCoupon {
     public void registerUsage(Long userId) {
         DiscountCouponUsage discountCouponUsage = new DiscountCouponUsage(userId, this);
         discountCouponUsages.add(discountCouponUsage);
-        currentUsageCount = currentUsageCount == null ? 1 : currentUsageCount + 1;
     }
 
     @Override

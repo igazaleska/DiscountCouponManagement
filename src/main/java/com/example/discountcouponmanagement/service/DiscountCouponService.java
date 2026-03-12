@@ -6,6 +6,8 @@ import com.example.discountcouponmanagement.exception.DiscountCouponManagementEx
 import com.example.discountcouponmanagement.geolocation.Geolocation;
 import com.example.discountcouponmanagement.repository.DiscountCouponRepository;
 import com.example.discountcouponmanagement.repository.DiscountCouponUsageRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +27,9 @@ public class DiscountCouponService {
     private final DiscountCouponUsageRepository usageRepository;
     private final Geolocation geolocationService;
 
+    @PersistenceContext
+    private EntityManager entityManager;
+
     public DiscountCouponService(DiscountCouponRepository repository, DiscountCouponUsageRepository usageRepository, Geolocation geolocationService) {
         this.repository = repository;
         this.usageRepository = usageRepository;
@@ -40,7 +45,6 @@ public class DiscountCouponService {
                 discountCouponDto.getDiscountCouponCode(),
                 LocalDateTime.now(),
                 discountCouponDto.getMaxUsageCount(),
-                0,
                 discountCouponDto.getCountryISOCode()
         );
         try {
@@ -74,11 +78,16 @@ public class DiscountCouponService {
             throw new DiscountCouponManagementException("Discount discountCoupon '" + discountCouponCode + "' has reached its maximum usage limit.");
         }
 
+        entityManager.refresh(discountCoupon);
+
         if (userId != null && usageRepository.existsByDiscountCoupon_DiscountCouponCodeIgnoreCaseAndUserId(discountCouponCode, userId)) {
             throw new DiscountCouponManagementException("User '" + userId + "' has already used discount discountCoupon '" + discountCouponCode + "'");
         }
 
         discountCoupon.registerUsage(userId);
+        repository.saveAndFlush(discountCoupon);
+        entityManager.refresh(discountCoupon);
+
         log.debug("Registered usage of discount coupon '{}'. Current usage count: {}", discountCouponCode, discountCoupon.getCurrentUsageCount());
     }
 

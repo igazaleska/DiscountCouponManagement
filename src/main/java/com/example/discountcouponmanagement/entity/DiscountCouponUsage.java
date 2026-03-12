@@ -13,6 +13,7 @@ public class DiscountCouponUsage {
     @JoinColumn(name = "coupon_id")
     private DiscountCoupon discountCoupon;
 
+    @Column(nullable = true)
     private Long userId;
 
     public DiscountCouponUsage(Long userId, DiscountCoupon discountCoupon) {
