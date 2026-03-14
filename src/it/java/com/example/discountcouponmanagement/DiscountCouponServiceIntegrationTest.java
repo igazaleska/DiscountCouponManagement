@@ -1,7 +1,9 @@
 package com.example.discountcouponmanagement;
 
 import com.example.discountcouponmanagement.dto.DiscountCouponDto;
-import com.example.discountcouponmanagement.exception.DiscountCouponManagementException;
+import com.example.discountcouponmanagement.exception.DiscountCouponConflictException;
+import com.example.discountcouponmanagement.exception.DiscountCouponNotFoundException;
+import com.example.discountcouponmanagement.exception.InvalidDiscountCouponException;
 import com.example.discountcouponmanagement.geolocation.Geolocation;
 import com.example.discountcouponmanagement.repository.DiscountCouponRepository;
 import com.example.discountcouponmanagement.repository.DiscountCouponUsageRepository;
@@ -52,7 +54,7 @@ class DiscountCouponServiceIntegrationTest {
         DiscountCouponDto dto = new DiscountCouponDto("WIOSNA", 5, "PL");
         service.saveDiscountCoupon(dto);
 
-        Assertions.assertThrowsExactly(DiscountCouponManagementException.class,
+        Assertions.assertThrowsExactly(DiscountCouponConflictException.class,
                 () -> service.saveDiscountCoupon(dto),
                 "Discount coupon with code 'WIOSNA' already exists.");
     }
@@ -61,7 +63,7 @@ class DiscountCouponServiceIntegrationTest {
     void testThrowExceptionWhenSavingDiscountCouponWithInvalidCountryISOCode() {
         DiscountCouponDto dto = new DiscountCouponDto("LATO", 5, "XX");
 
-        Assertions.assertThrowsExactly(DiscountCouponManagementException.class,
+        Assertions.assertThrowsExactly(InvalidDiscountCouponException.class,
                 () -> service.saveDiscountCoupon(dto), 
                 "Invalid country ISO code 'XX'.");
         Assertions.assertFalse(repository.findByDiscountCouponCodeIgnoreCase("LATO").isPresent());
@@ -81,21 +83,21 @@ class DiscountCouponServiceIntegrationTest {
 
     @Test
     void testThrowExceptionWhenGettingNonExistingDiscountCoupon() {
-        Assertions.assertThrowsExactly(DiscountCouponManagementException.class, 
+        Assertions.assertThrowsExactly(DiscountCouponNotFoundException.class,
                 () -> service.getDiscountCoupon("TROLL"), 
                 "No discount coupon found with code 'TROLL'.");
     }
 
     @Test
     void testThrowExceptionWhenGettingDiscountCouponWithNullCode() {
-        Assertions.assertThrowsExactly(DiscountCouponManagementException.class, 
+        Assertions.assertThrowsExactly(DiscountCouponNotFoundException.class,
                 () -> service.getDiscountCoupon(null), 
                 "No discount coupon found with code 'null'.");
     }
 
     @Test
     void testThrowExceptionWhenGettingDiscountCouponWithEmptyCode() {
-        Assertions.assertThrowsExactly(DiscountCouponManagementException.class, 
+        Assertions.assertThrowsExactly(DiscountCouponNotFoundException.class,
                 () -> service.getDiscountCoupon(""), 
                 "No discount coupon found with code ''.");
     }
@@ -125,7 +127,7 @@ class DiscountCouponServiceIntegrationTest {
         service.saveDiscountCoupon(dto);
         service.registerUsageOfDiscountCoupon("URODZINY", "1.2.3.4", 123L);
         
-        Assertions.assertThrowsExactly(DiscountCouponManagementException.class, 
+        Assertions.assertThrowsExactly(DiscountCouponConflictException.class,
                 () -> service.registerUsageOfDiscountCoupon("URODZINY", "1.2.3.4", 123L), 
                 "User '123' has already used discount discountCoupon 'URODZINY'");
     }
@@ -141,7 +143,7 @@ class DiscountCouponServiceIntegrationTest {
         service.registerUsageOfDiscountCoupon("URODZINY", "1.2.3.4", 789L);
 
 
-        Assertions.assertThrowsExactly(DiscountCouponManagementException.class,
+        Assertions.assertThrowsExactly(InvalidDiscountCouponException.class,
                 () -> service.registerUsageOfDiscountCoupon("URODZINY", "1.2.3.4", 1011L),
                 "Discount discountCoupon 'URODZINY' has reached its maximum usage limit.");
     }
@@ -150,7 +152,7 @@ class DiscountCouponServiceIntegrationTest {
     void testThrowExceptionWhenRegisteringUsageOfNonExistingDiscountCoupon() {
         when(geolocation.getCountryISOCode("1.2.3.4")).thenReturn("PL");
 
-        Assertions.assertThrowsExactly(DiscountCouponManagementException.class,
+        Assertions.assertThrowsExactly(DiscountCouponNotFoundException.class,
                 () -> service.registerUsageOfDiscountCoupon("TROLL", "1.2.3.4", 123L),
                 "Discount discountCoupon 'TROLL' does not exist.");
     }
@@ -161,7 +163,7 @@ class DiscountCouponServiceIntegrationTest {
         DiscountCouponDto dto = new DiscountCouponDto("SPRING", 3, "US");
         service.saveDiscountCoupon(dto);
 
-        Assertions.assertThrowsExactly(DiscountCouponManagementException.class,
+        Assertions.assertThrowsExactly(InvalidDiscountCouponException.class,
                 () -> service.registerUsageOfDiscountCoupon("SPRING", "1.2.3.4", 123L),
                 "Discount discountCoupon 'SPRING' cannot be used from the current location.");
     }
@@ -174,5 +176,24 @@ class DiscountCouponServiceIntegrationTest {
         service.registerUsageOfDiscountCoupon("FALL", "1.2.3.4", null);
 
         Assertions.assertEquals(1, service.getDiscountCoupon("FALL").getCurrentUsageCount());
+    }
+
+    @Test
+    void testDeleteDiscountCoupon() {
+        DiscountCouponDto dto = new DiscountCouponDto("FALL", 5, "PL");
+        service.saveDiscountCoupon(dto);
+        service.deleteDiscountCoupon("FALL");
+
+        Assertions.assertThrows(DiscountCouponNotFoundException.class,
+                () -> service.getDiscountCoupon("FALL"),
+                "No discount coupon found with code 'FALL'.");
+    }
+    @Test
+    void testDeleteNonExistingDiscountCoupon() {
+        service.deleteDiscountCoupon("FALL");
+
+        Assertions.assertThrows(DiscountCouponNotFoundException.class,
+                () -> service.getDiscountCoupon("FALL"),
+                "No discount coupon found with code 'FALL'.");
     }
 }

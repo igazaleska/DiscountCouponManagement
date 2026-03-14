@@ -9,9 +9,22 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 @ControllerAdvice
 public class CustomExceptionHandler {
 
-   @ExceptionHandler(DiscountCouponManagementException.class)
-    public ResponseEntity<ErrorResponse> handleDiscountCouponUsageException(DiscountCouponManagementException ex) {
+    @ExceptionHandler(DiscountCouponConflictException.class)
+    public ResponseEntity<ErrorResponse> handleDiscountCouponConflictException(DiscountCouponConflictException ex) {
+        ErrorResponse errorResponse = new ErrorResponse(HttpStatus.CONFLICT.value(), ex.getMessage());
+        return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(DiscountCouponNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleDiscountCouponNotFoundException(DiscountCouponNotFoundException ex) {
+        ErrorResponse errorResponse = new ErrorResponse(HttpStatus.NOT_FOUND.value(), ex.getMessage());
+        return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(InvalidDiscountCouponException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidDiscountCouponException(InvalidDiscountCouponException ex) {
         ErrorResponse errorResponse = new ErrorResponse(HttpStatus.BAD_REQUEST.value(), ex.getMessage());
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
     }
+
 }

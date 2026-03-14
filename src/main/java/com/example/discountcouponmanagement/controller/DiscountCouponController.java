@@ -4,11 +4,12 @@ import com.example.discountcouponmanagement.dto.DiscountCouponDto;
 import com.example.discountcouponmanagement.entity.DiscountCoupon;
 import com.example.discountcouponmanagement.service.DiscountCouponService;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("api/coupons")
+@RequestMapping("api/discount-coupons")
 public class DiscountCouponController {
 
     private final DiscountCouponService service;
@@ -18,8 +19,20 @@ public class DiscountCouponController {
     }
 
     @PostMapping
-    public void createDiscountCoupon(@RequestBody DiscountCouponDto discountCoupon) {
+    public ResponseEntity<Void> createDiscountCoupon(@RequestBody DiscountCouponDto discountCoupon) {
         service.saveDiscountCoupon(discountCoupon);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @GetMapping
+    public DiscountCoupon getDiscountCoupon(@RequestParam String discountCouponCode) {
+        return service.getDiscountCoupon(discountCouponCode);
+    }
+
+    @DeleteMapping
+    public ResponseEntity<Void> deleteDiscountCoupon(@RequestParam String discountCouponCode) {
+        service.deleteDiscountCoupon(discountCouponCode);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{discountCouponCode}/register-usage")
@@ -36,12 +49,6 @@ public class DiscountCouponController {
         String ipAddress = request.getRemoteAddr();
 
         service.registerUsageOfDiscountCoupon(discountCouponCode, ipAddress, userId);
-
         return ResponseEntity.ok().build();
-    }
-
-    @GetMapping
-    public DiscountCoupon getDiscountCoupon(@RequestParam String discountCouponCode) {
-        return service.getDiscountCoupon(discountCouponCode);
     }
 }

@@ -13,6 +13,9 @@ When the userId is set:
 - if the user is set: application checks if user already used the discount coupon code
 - when user is not set: application checks if the discount coupon code has not reached maximum usage count
 
+## API Endpoints
+Refer to API.md for detailed API documentation.
+
 ## IP Geolocation Service (ipapi)
 This application uses external IP Geolocation Service (https://ipapi.co) to determine the country of the user based on their IP address.
 

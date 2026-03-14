@@ -1,11 +1,11 @@
 package com.example.discountcouponmanagement.dto;
 
 public class ErrorResponse {
-    private final int errorCode;
+    private final int status;
     private final String message;
 
-    public ErrorResponse(int errorCode, String message) {
-        this.errorCode = errorCode;
+    public ErrorResponse(int status, String message) {
+        this.status = status;
         this.message = message;
     }
 
@@ -13,7 +13,7 @@ public class ErrorResponse {
         return message;
     }
 
-    public int getErrorCode() {
-        return errorCode;
+    public int getStatus() {
+        return status;
     }
 }

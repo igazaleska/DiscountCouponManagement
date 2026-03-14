@@ -1,6 +1,6 @@
 package com.example.discountcouponmanagement;
 
-import com.example.discountcouponmanagement.exception.DiscountCouponManagementException;
+import com.example.discountcouponmanagement.exception.InvalidDiscountCouponException;
 import com.example.discountcouponmanagement.geolocation.IpapiService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -37,21 +37,21 @@ class IpapiServiceTest {
 
     @Test
     void testGetISOCountryCodeForTestLocalhostIPv4() {
-        Assertions.assertThrowsExactly(DiscountCouponManagementException.class,
+        Assertions.assertThrowsExactly(InvalidDiscountCouponException.class,
                 () -> ipapiService.getCountryISOCode("127.0.0.1"),
                 "Unable to determine country code 'Undefined' for for IP: 127.0.0.1");
     }
 
     @Test
     void testGetISOCountryCodeForNullIPAddress() {
-        Assertions.assertThrowsExactly(DiscountCouponManagementException.class,
+        Assertions.assertThrowsExactly(InvalidDiscountCouponException.class,
                 () -> ipapiService.getCountryISOCode(null),
                 "Unable to determine country code 'Undefined' for for IP: null");
     }
 
     @Test
     void testThrowExceptionWhenLocalhostIPv6() {
-        Assertions.assertThrowsExactly(DiscountCouponManagementException.class,
+        Assertions.assertThrowsExactly(InvalidDiscountCouponException.class,
                 () -> ipapiService.getCountryISOCode("0:0:0:0:0:0:0:1"),
                 "Unable to determine country code 'Undefined' for for IP: 0:0:0:0:0:0:0:1");
     }
@@ -61,7 +61,7 @@ class IpapiServiceTest {
         when(restTemplate.getForObject(anyString(), eq(String.class)))
                 .thenThrow(new RestClientException("Connection refused"));
 
-        Assertions.assertThrowsExactly(DiscountCouponManagementException.class,
+        Assertions.assertThrowsExactly(InvalidDiscountCouponException.class,
                 () -> ipapiService.getCountryISOCode(TEST_IP_ADDRESS),
                 "Error fetching country from IP: " + TEST_IP_ADDRESS);
     }

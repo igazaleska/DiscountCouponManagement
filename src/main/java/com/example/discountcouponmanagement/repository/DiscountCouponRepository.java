@@ -10,5 +10,7 @@ import java.util.Optional;
 public interface DiscountCouponRepository extends JpaRepository<DiscountCoupon, Long> {
 
     Optional<DiscountCoupon> findByDiscountCouponCodeIgnoreCase(String discountCouponCode);
+
+    Long deleteByDiscountCouponCodeIgnoreCase(String discountCouponCode);
 }
 
